@@ -1,29 +1,24 @@
 ---
 name: Tarefa
-about: Tarefa do plano (T01 a T17) ou trabalho fora do plano
+about: Tarefa do projeto (T01 a T16) ou trabalho fora das tarefas
 title: "T00 — Título da tarefa"
 labels: ""
 assignees: ""
 ---
 
-## Contexto
+## Objetivo
 
 O que será entregue e por quê (1 a 3 linhas).
 
-## Depende de
+## Requisitos e regras relacionados
 
-- #<issue> / T00
-
-## Escopo
-
-- [ ] item 1
-- [ ] item 2
+RF-00, RN-00 (IDs do plano) e seções do plano que se aplicam.
 
 ## Pronto quando
 
-- [ ] critério 1 (copiado da coluna "Pronto quando" da tarefa)
+- [ ] critério 1
 - [ ] critério 2
 
-## A detalhar
+## Notas
 
-Pontos em aberto a decidir durante o desenvolvimento, riscos e/ou links.
+Branch sugerida, dependências, detalhes de implementação, avisos e outras informações relevantes para quem for detalhar e fazer a issue.

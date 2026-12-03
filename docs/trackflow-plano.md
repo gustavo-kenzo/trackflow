@@ -4,8 +4,6 @@
 > de erro e qualquer outra coisa que vá direto para o código são em inglês. O texto do plano e as mensagens mostradas ao
 > usuário final são em português.
 
-> As tarefas do projeto (base para as issues) estão em `trackflow-tarefas.md`.
-
 ---
 
 ## 1. Levantamento do problema
@@ -136,13 +134,13 @@ sem categoria → consultar painel**.
 
 **Categoria**
 
-- **RN-08 Categoria da transação.** Toda categoria no MVP é escolhida pelo usuário. Se informada no registro, a
+- **RN-07 Categoria da transação.** Toda categoria no MVP é escolhida pelo usuário. Se informada no registro, a
   transação nasce categorizada; senão, fica "sem categoria".
-- **RN-09 Cor.** Se o usuário não escolher, a categoria fica sem cor (`NULL`).
-- **RN-10 Categorias padrão.** Ao cadastrar, o usuário recebe algumas **categorias padrão**. Lista inicial (nomes
+- **RN-08 Cor.** Se o usuário não escolher, a categoria fica sem cor (`NULL`).
+- **RN-09 Categorias padrão.** Ao cadastrar, o usuário recebe algumas **categorias padrão**. Lista inicial (nomes
   exibidos em português para o usuário): Alimentação, Transporte, Moradia, Saúde, Lazer, Educação, Salário, Outras
   receitas (editáveis e excluíveis).
-- **RN-11 Nome de categoria.** Não pode se repetir para o mesmo usuário. Para evitar categorias duplicadas vale a
+- **RN-10 Nome de categoria.** Não pode se repetir para o mesmo usuário. Para evitar categorias duplicadas vale a
   normalização como **regra de negócio na aplicação**: ela normaliza o nome recebido, normaliza também os nomes que vêm
   do banco e compara os dois já normalizados. A normalização não é gravada (a categoria é guardada como o usuário
   digitou) e segue estes passos:
@@ -153,35 +151,35 @@ sem categoria → consultar painel**.
     5. Transformar espaços duplos (ou mais) no meio do nome em um só (`"Ana  Clara"` vira `"ana clara"`).
 
   O banco impede apenas o nome exatamente igual.
-- **RN-12 Exclusão de categoria.** Ao apagar a categoria, as transações dela voltam a ficar sem categoria (`category_id`
+- **RN-11 Exclusão de categoria.** Ao apagar a categoria, as transações dela voltam a ficar sem categoria (`category_id`
   nulo). Isso é feito pelo próprio banco (`ON DELETE SET NULL (category_id)`), na mesma operação da exclusão.
 
 **Conta bancária**
 
-- **RN-13 Conta bancária.** `bank_name` obrigatório (até 60); `description` opcional (até 255). Duas contas bancárias
+- **RN-12 Conta bancária.** `bank_name` obrigatório (até 60); `description` opcional (até 255). Duas contas bancárias
   idênticas são permitidas. Nenhuma conta bancária é criada automaticamente. Ao excluir uma conta bancária, as
   transações dela são apagadas junto (cascata do banco). A confirmação antes de excluir é responsabilidade exclusiva do
   front-end; a API não exige confirmação.
 
 **Conta do usuário**
 
-- **RN-14 Cadastro.** A senha deve ter no mínimo 10 caracteres, com pelo menos 1 letra maiúscula, 1 minúscula, 1 número
+- **RN-13 Cadastro.** A senha deve ter no mínimo 10 caracteres, com pelo menos 1 letra maiúscula, 1 minúscula, 1 número
   e 1 caractere especial. O e-mail é validado apenas quanto ao formato (ex.: `gustavo@email.com`). O cadastro devolve o
   token de acesso (login automático).
-- **RN-15 Exclusão da conta do usuário.** A aplicação faz a exclusão normal do usuário (um `DELETE` em `users`) e o
+- **RN-14 Exclusão da conta do usuário.** A aplicação faz a exclusão normal do usuário (um `DELETE` em `users`) e o
   banco apaga automaticamente, em cascata, tudo o que pertence a ele: contas bancárias, categorias e transações. A
   cascata é assegurada pelo `ON DELETE CASCADE` das chaves estrangeiras e acontece na mesma operação atômica. A
   confirmação antes de excluir é responsabilidade exclusiva do front-end.
-- **RN-16 Exportação.** O arquivo contém os dados da conta do usuário: perfil (nome e e-mail, sem senha), contas
+- **RN-15 Exportação.** O arquivo contém os dados da conta do usuário: perfil (nome e e-mail, sem senha), contas
   bancárias, categorias e transações, em JSON.
 
 **Consultas**
 
-- **RN-17 Resumo e período.** O mês é enviado por query param `month`, no formato `yyyymm` (ex.: `202511`). O resumo é
+- **RN-16 Resumo e período.** O mês é enviado por query param `month`, no formato `yyyymm` (ex.: `202511`). O resumo é
   gerado sob demanda: o usuário o requisita e escolhe o mês. Se `month` não for enviado (no resumo ou na listagem de
   transações), vale o mês atual no fuso de Brasília (`America/Sao_Paulo`). Se o mês não tiver transações, o back-end
   responde 200 com um JSON informando que não houve transações encontradas.
-- **RN-18 Listagem de transações.** A lista é paginada: a página começa em 0 e o tamanho é de 15 itens (padrão e
+- **RN-17 Listagem de transações.** A lista é paginada: a página começa em 0 e o tamanho é de 15 itens (padrão e
   máximo). A ordem padrão é por data, decrescente (do mais recente para o mais antigo), com opção de ordenar por tipo ou
   por valor e de escolher a direção (`asc` ou `desc`, padrão `desc`). Itens com o mesmo valor de ordenação são
   desempatados por `id`, na mesma direção. Filtros: período, categoria, conta bancária e sem categoria.
@@ -429,8 +427,7 @@ trackflow/
 │   ├── ISSUE_TEMPLATE/task.md
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
-│   ├── trackflow-plano.md
-│   └── trackflow-tarefas.md
+│   └── trackflow-plano.md
 ├── src/
 │   ├── main/
 │   │   ├── java/com/trackflow/
