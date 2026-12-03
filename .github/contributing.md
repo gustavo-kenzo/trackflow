@@ -1,10 +1,10 @@
 # Convenções do projeto TrackFlow
 
-Este documento define o fluxo de trabalho com Git e GitHub (tarefa T01). Vale para todo o desenvolvimento do projeto. O
-plano está em `../docs/trackflow-plano.md` e as tarefas em `../docs/trackflow-tarefas.md`.
+Este documento define o fluxo de trabalho com Git e GitHub. Vale para todo o desenvolvimento do projeto. O plano está em
+`../docs/trackflow-plano.md`.
 
 > Regras de ouro: **uma issue = uma branch = um PR**; tudo nasce da `develop`; **nada é commitado direto** em `main`
-> ou `develop`; nenhum segredo ou dado real entra no repositório. **Não há CI**: build e verificações são manuais.
+> ou `develop`; nenhum segredo ou dado real entra no repositório.
 
 ---
 
@@ -14,7 +14,7 @@ plano está em `../docs/trackflow-plano.md` e as tarefas em `../docs/trackflow-t
 
 | Branch    | Função                                                    | Quem recebe merge                    |
 |-----------|-----------------------------------------------------------|--------------------------------------|
-| `main`    | Código estável, pronto para entrega (MVP e releases)      | Somente `develop`, via PR            |
+| `main`    | Código estável, pronto para entrega                       | Somente `develop`, via PR            |
 | `develop` | Integração: junta o trabalho concluído de todas as issues | Branches de issue, via PR com squash |
 
 ### Ciclo de uma issue
@@ -27,10 +27,10 @@ develop ──●───────────────●─────
             └─ t08-register-transaction   └─ t09-list-transactions
 ```
 
-1. Escolher **uma** issue (coluna "A fazer") e mover para "Em andamento".
+1. Escolher **uma** issue (coluna "A fazer"), detalhar se necessário e mover para "Em andamento".
 2. Atualizar a `develop` e criar a branch a partir dela.
 3. Desenvolver com commits pequenos.
-4. Verificar manualmente o "pronto quando" da issue (subir a aplicação e exercitar o que foi feito).
+4. Verificar manualmente o "pronto quando" da issue.
 5. Abrir PR para `develop`, fazer a autorrevisão e o **squash merge**.
 6. Apagar a branch (local e remota) e mover a issue para "Concluído".
 
@@ -44,42 +44,26 @@ git push -u origin t08-register-transaction
 
 Para manter a branch atualizada durante o trabalho, trazer a `develop` para ela:
 
-```bash
-git fetch origin
-git rebase origin/develop      # ou: git merge origin/develop
-```
-
-(Antes do primeiro PR, `rebase` é seguro. Depois que o PR está aberto, prefira `merge` para não reescrever histórico já
-compartilhado.)
-
 ### Release: `develop` → `main`
 
 Quando a `develop` estiver pronta para o MVP (marco concluído e critérios de conclusão do plano atendidos):
 
-1. Abrir PR `develop` → `main` com título `release: MVP vX.Y.Z`.
-2. Conferir o checklist de release (seção 6).
-3. **Merge commit** (não squash), para preservar o histórico dos squashes de cada issue.
-4. Criar a tag na `main`: `git tag -a v0.1.0 -m "MVP"` e `git push origin v0.1.0`.
+1. Abrir PR `develop` → `main` com título `release: MVP vX.Y.Z`. (primeiro MVP deve ser 1.0.0)
+2. **Merge commit** (não squash), para preservar o histórico dos squashes de cada issue.
+3. Criar tag na `main`
 
 Versionamento: `v0.x.y` até o MVP estar publicado; depois, [SemVer](https://semver.org/lang/pt-BR/).
 
-### Correção urgente (hotfix)
-
-Se houver bug crítico na `main`: criar `hotfix/<description>` a partir da `main`, PR para `main` e, logo depois, trazer
-a correção para a `develop` (PR `main` → `develop`). Caso raro: no MVP, preferir corrigir pela `develop`.
-
----
-
 ## 2. Nome de branches
 
-Formato: **`t<ID>-<short-description>`** para tarefas do plano (T01 a T17), em minúsculas, em inglês, palavras separadas
-por hífen, sem acento. Os nomes sugeridos de cada tarefa estão em `docs/trackflow-issues.md`.
+Formato: **`t<ID>-<short-description>`** para tarefas do projeto (T01 a T16), em minúsculas, palavras separadas por
+hífen, sem acento. A branch sugerida de cada tarefa vem nas notas da issue.
 
-| Situação                          | Formato                        | Exemplo                    |
-|-----------------------------------|--------------------------------|----------------------------|
-| Tarefa do plano                   | `t<ID>-<short-description>`    | `t06-categories`           |
-| Issue fora do plano (bug, ajuste) | `issue-<number>-<description>` | `issue-42-fix-month-total` |
-| Correção urgente na `main`        | `hotfix/<description>`         | `hotfix/expired-jwt-key`   |
+| Situação                             | Formato                        | Exemplo                    |
+|--------------------------------------|--------------------------------|----------------------------|
+| Tarefa do projeto                    | `t<ID>-<short-description>`    | `t06-categories`           |
+| Issue fora das tarefas (bug, ajuste) | `issue-<number>-<description>` | `issue-42-fix-month-total` |
+| Correção urgente na `main`           | `hotfix/<description>`         | `hotfix/expired-jwt-key`   |
 
 Regras: máximo de ~40 caracteres; a branch trata **uma** issue; nunca reutilizar a branch de uma issue já concluída.
 
@@ -94,7 +78,6 @@ Padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/):
 
 [corpo opcional: o quê e por quê]
 
-[rodapé opcional: Refs #12 / Closes #12]
 ```
 
 ### Tipos
@@ -105,7 +88,7 @@ Padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/):
 | `fix`      | Correção de bug                                             |
 | `refactor` | Mudança de código sem alterar comportamento                 |
 | `test`     | Criação ou ajuste de testes                                 |
-| `docs`     | Documentação (README, plano, tarefas)                       |
+| `docs`     | Documentação (README, plano)                                |
 | `chore`    | Tarefas de manutenção (dependências, configuração, scripts) |
 | `build`    | Build, Maven, Docker, Flyway (estrutura de migrations)      |
 | `perf`     | Melhoria de desempenho                                      |
@@ -131,46 +114,45 @@ docs: atualiza contrato da API no plano
 - Idioma: português, de forma consistente (código, branches e nomes técnicos em inglês).
 - Primeira linha com no máximo ~72 caracteres.
 - Mudança que quebra compatibilidade: `feat(api)!: ...` e explicar no corpo com `BREAKING CHANGE:`.
-- Nunca commitar: segredos, chaves JWT, `.env`, dumps ou dados financeiros reais.
+- Nunca commitar: segredos, chaves JWT, `.env` ou dados financeiros reais.
 
 > Como o merge é **squash**, o histórico da `develop` terá **um commit por issue**. Os commits da branch podem ser
-> simples, mas o **título do PR** vira a mensagem final e **deve seguir o padrão acima**.
+> simples, mas o **título do PR** vira a mensagem final.
 
 ---
 
 ## 4. Issues (as tarefas do GitHub Projects)
 
-Cada tarefa do plano (T01 a T17) vira **uma issue**, criada a partir de `docs/trackflow-issues.md`. Trabalho fora do
-plano também vira issue antes de ser feito. Quem desenvolve pode ajustar escopo e checklist da issue livremente.
+Cada tarefa do projeto (T01 a T16) vira **uma issue**. Trabalho fora das tarefas também vira issue antes de ser feito.
+Quem desenvolve pode ajustar o conteúdo da issue livremente.
+
+O corpo da issue segue o modelo abaixo (o mesmo de `.github/ISSUE_TEMPLATE/task.md`). Labels, issue type e milestone são
+preenchidos nos campos da issue, não no corpo.
 
 ### Título
 
-`T06 — Categorias` (tarefas do plano) ou `Bug: total do mês ignora estorno` (demais casos).
+`T06 — Categorias` (tarefas do projeto) ou `Bug: total do mês ignora estorno` (demais casos).
 
 ### Corpo (modelo)
 
 ```markdown
-## Contexto
+## Objetivo
 
 O que será entregue e por quê (1 a 3 linhas).
 
-## Depende de
+## Requisitos e regras relacionados
 
-- #<issue> / T05
-
-## Escopo
-
-- [ ] item 1
-- [ ] item 2
+RF-00, RN-00 (IDs do plano) e seções do plano que se aplicam.
 
 ## Pronto quando
 
-- [ ] critério 1 (copiado da coluna "Pronto quando" da tarefa)
+- [ ] critério 1
 - [ ] critério 2
 
-## A detalhar
+## Notas
 
-Pontos em aberto a decidir durante o desenvolvimento, riscos, links.
+Branch sugerida, dependências, detalhes de implementação, avisos e outras informações relevantes para quem for detalhar
+e fazer a issue.
 ```
 
 ### Labels
@@ -184,7 +166,7 @@ Pontos em aberto a decidir durante o desenvolvimento, riscos, links.
 
 ### Milestones
 
-Um por marco do plano: `M0 Fundação`, `M1 Autenticação e cadastros`, `M2 Transações`, `M3 Analisar`,
+Um por marco do roadmap do README: `M0 Fundação`, `M1 Autenticação e cadastros`, `M2 Transações`, `M3 Analisar`,
 `M4 Dados do usuário`, `M5 Testes e release`, `M6 Validar`.
 
 ---
@@ -195,14 +177,11 @@ Colunas: **Backlog · A fazer · Em andamento · Concluído**.
 
 | Regra                    | Descrição                                                                                     |
 |--------------------------|-----------------------------------------------------------------------------------------------|
-| Limite de WIP            | **Uma** issue em "Em andamento" por vez                                                       |
+| Limite                   | **Uma** issue em "Em andamento" por vez                                                       |
 | Backlog → A fazer        | Issue com dependências já concluídas e "Pronto quando" definido                               |
 | A fazer → Em andamento   | Ao criar a branch                                                                             |
 | Em andamento → Concluído | Ao concluir o squash merge na `develop` (a issue fecha automaticamente via `Closes #N` no PR) |
 | Issue bloqueada          | Fica na coluna atual com label `bloqueada` e comentário explicando o bloqueio                 |
-
-Automação recomendada no Projects: ao abrir PR vinculado, mover para "Em andamento"; ao fechar a issue, mover para
-"Concluído".
 
 **Rotina por sessão:** escolher 1 tarefa → conferir dependências → definir o resultado esperado → implementar →
 verificar "pronto quando".
@@ -219,7 +198,6 @@ verificar "pronto quando".
 - Vincular a issue no corpo: `Closes #8`.
 - Merge somente com o checklist completo (não há CI).
 - Tipo de merge: **squash** para `develop`; **merge commit** para `main`.
-- Marcar "Delete branch after merge".
 
 ### Modelo de PR (`.github/PULL_REQUEST_TEMPLATE.md`)
 
@@ -252,53 +230,23 @@ Riscos, decisões, pontos para atenção.
 - [ ] Todas as issues do marco concluídas
 - [ ] Critérios de conclusão do MVP do plano conferidos
 - [ ] Testes de integração e de isolamento entre usuários passando (T14)
-- [ ] Segredos fora do repositório; logs revisados (T15 e T16)
+- [ ] Segredos fora do repositório; logs revisados (T15)
 - [ ] README e documentação atualizados
 - [ ] Tag criada após o merge
 
-Como o projeto é individual, a revisão é uma **autorrevisão**: ler o diff completo no GitHub antes de fazer o merge.
+Como o projeto é individual, a revisão é uma **autorrevisão**
 
 ---
 
-## 7. Proteção de branches (configurar no GitHub)
-
-Em *Settings → Branches*, criar regras para `main` e `develop`:
-
-- Exigir pull request antes do merge (sem push direto).
-- Exigir branch atualizada antes do merge.
-- Bloquear force push e exclusão da branch.
-- Em *Settings → General → Pull Requests*: habilitar **squash merging** (como padrão, usando título do PR) e **merge
-  commit**; desabilitar rebase merge; habilitar "Automatically delete head branches".
-
-> Atenção: o merge `develop` → `main` precisa de **merge commit**. Como o padrão do repositório será squash, selecionar
-> manualmente "Create a merge commit" nesse PR.
-
----
-
-## 8. Definição de pronto
-
-Uma issue só vai para "Concluído" quando:
-
-1. Critérios "Pronto quando" atendidos.
-2. Sem segredo ou dado real no código.
-3. Documentação atualizada (se cabível).
-4. Integrada à `develop` por squash merge.
-
-Os testes automatizados são escritos no fim do desenvolvimento (T14); durante as demais tarefas o foco é implementar.
-
----
-
-## 9. Arquivos de apoio
+## 7. Arquivos de apoio
 
 ```
 .github/
+├── CONTRIBUTING.md                # este arquivo
 ├── PULL_REQUEST_TEMPLATE.md       # modelo da seção 6
 └── ISSUE_TEMPLATE/
     └── task.md                    # modelo da seção 4
 docs/
-├── trackflow-plano.md
-├── trackflow-tarefas.md
-└── trackflow-issues.md
+└── trackflow-plano.md
 .gitignore                         # inclui .env, *.pem, *.key, target/ e arquivos de IDE
-CONTRIBUTING.md                    # este arquivo
 ```
