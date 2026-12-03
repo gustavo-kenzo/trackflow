@@ -111,7 +111,7 @@ docs: atualiza contrato da API no plano
 ### Regras
 
 - Commits **pequenos e atômicos**: uma ideia por commit.
-- Idioma: português, de forma consistente (código, branches e nomes técnicos em inglês).
+- Idioma: pode haver mescla entre português e inglês.
 - Primeira linha com no máximo ~72 caracteres.
 - Mudança que quebra compatibilidade: `feat(api)!: ...` e explicar no corpo com `BREAKING CHANGE:`.
 - Nunca commitar: segredos, chaves JWT, `.env` ou dados financeiros reais.
