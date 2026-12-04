@@ -1,8 +1,7 @@
 # TrackFlow — Especificação do Projeto
 
 > **Linguagem padrão do desenvolvimento: inglês.** Entidades, tabelas, colunas, enums, endpoints, campos JSON, códigos
-> de erro e qualquer outra coisa que vá direto para o código são em inglês. O texto do plano e as mensagens mostradas ao
-> usuário final são em português.
+> de erro e qualquer outra coisa que vá direto para o código são em inglês.
 
 ---
 
@@ -340,7 +339,7 @@ erDiagram
 | Camada                    | Escolha                                              | Motivo                                                                                                                                  |
 |---------------------------|------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | Arquitetura               | Front-end (a definir) + API REST Java + PostgreSQL   | Constraints, `NUMERIC` e transações do PostgreSQL atendem integridade e dinheiro exato; API demonstra back-end, acesso a banco e testes |
-| Back-end                  | Java 21 + Spring Boot 3                              | Escolha do desenvolvedor                                                                                                                |
+| Back-end                  | Java 21 + Spring Boot 4                              | Escolha do desenvolvedor                                                                                                                |
 | Banco de dados            | PostgreSQL 15+                                       | Escolha do desenvolvedor; exigência do `ON DELETE SET NULL (category_id)`                                                               |
 | Migrations                | Flyway                                               | Permite rastrear quais modificações foram feitas no banco e quando                                                                      |
 | Testes back-end           | JUnit 5 + Mockito + Testcontainers (PostgreSQL real) | Permite testar com banco real                                                                                                           |
@@ -419,7 +418,7 @@ esperados calculados à mão.
 
 ### 6.6 Estrutura de pastas e dependências iniciais
 
-**Estrutura primária do back-end** (organização por funcionalidade):
+**Estrutura primária do back-end**:
 
 ```
 trackflow/
@@ -445,7 +444,6 @@ trackflow/
 │   └── test/java/com/trackflow/   (testes, escritos na fase final)
 ├── .env.example
 ├── .gitignore
-├── docker-compose.yml             (PostgreSQL local)
 ├── pom.xml                        (Maven)
 └── README.md
 ```
@@ -453,7 +451,7 @@ trackflow/
 A organização é por camada: cada pacote reúne um tipo de classe. Em `domain`, os repositories são apenas as interfaces
 do Spring Data JPA; não há implementação própria da camada de acesso.
 
-**Dependências iniciais (Spring Boot 3, Java 21):**
+**Dependências iniciais (Spring Boot 4, Java 21):**
 
 | Dependência               | Para quê                |
 |---------------------------|-------------------------|
@@ -471,7 +469,7 @@ dos commits, conforme cada tarefa exigir.
 
 Base: `/api`. Todos os endpoints, exceto os de cadastro e login, exigem `Authorization: Bearer <access token>`
 e só retornam dados do dono. Nomes de endpoints e campos JSON em inglês. Erros usam corpo JSON
-`{ "code", "message", "fields?" }` (a `message` é em português).
+`{ "code", "message", "fields?" }`
 
 **Códigos usados:** 200 sucesso · 201 criado · 204 sucesso sem corpo · 400 requisição malformada (JSON inválido, valor
 de enum inválido, parâmetro ou ID em formato inválido) · 401 não autenticado/token inválido ou credenciais erradas · 404
