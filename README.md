@@ -4,7 +4,7 @@ App web gratuito de controle de gastos pessoais. O usuário cria suas contas ban
 escolhe a categoria de cada transação (com opção de criar as próprias categorias) e consulta um resumo mensal que mostra
 para onde o dinheiro foi.
 
-> **Status:** em planejamento, sem código ainda. A especificação está em [
+> **Status:** desenvolvimento iniciado. A especificação está em [
 `docs/trackflow-plano.md`](docs/trackflow-plano.md)
 > e o trabalho é organizado em issues no GitHub. Este repositório contém
 > apenas o back-end (API); o front-end será definido depois.
@@ -41,7 +41,7 @@ seção do plano.
 
 | Camada     | Tecnologia                                            |
 |------------|-------------------------------------------------------|
-| Back-end   | Java 21, Spring Boot 3, Maven                         |
+| Back-end   | Java 21, Spring Boot 4, Maven                         |
 | Banco      | PostgreSQL 15+, Flyway                                |
 | Segurança  | Spring Security (OAuth2 Resource Server), JWT (RS256) |
 | Testes     | JUnit 5, Mockito, Testcontainers (PostgreSQL real)    |
@@ -64,9 +64,7 @@ Organização por camada em `com.trackflow`: `config`, `controller`, `service`, 
 repositories), `dto` e `exception`.
 
 **Autenticação:** API stateless. Par de chaves RSA 2048 (a privada assina, a pública valida) e access token JWT de 8 h
-com `sub` e expiração. Sem refresh token no MVP. O `user_id` vem sempre do token, e recurso de outro usuário retorna
-
-404.
+com `sub` e expiração. Sem refresh token no MVP. O `user_id` vem sempre do token, e recurso de outro usuário retorna 404.
 
 **Banco:** as chaves estrangeiras compostas garantem que uma transação nunca aponte para categoria ou conta bancária de
 outro usuário. Excluir categoria deixa as transações sem categoria; excluir conta bancária ou usuário apaga os dados
@@ -79,12 +77,12 @@ trackflow/
 ├── .github/        # modelos de issue e pull request
 ├── docs/           # plano do projeto
 ├── src/            # código da API e recursos (migrations)
-├── docker-compose.yml   # PostgreSQL local
+├── docker-compose.yml   # PostgreSQL local (projeto ainda em desenvolvimento)
 ├── .env.example
 └── README.md
 ```
 
-## Como rodar
+## Como rodar (funcionalidade não desenvolvida - isso é apenas rascunho)
 
 > A ser preenchido durante o desenvolvimento. Pré-requisitos previstos: Java 21 e Docker (PostgreSQL local e
 > Testcontainers).
