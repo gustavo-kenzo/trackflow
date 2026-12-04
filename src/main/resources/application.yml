@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: trackflow
+  jackson:
+    default-property-inclusion: non-null
