@@ -201,7 +201,7 @@ aplicação, não existem colunas `normalized_*`.
 | name          | VARCHAR(60)  | NOT NULL (nome exibido no perfil; **não é único**, preenchido pelo usuário) |
 | password_hash | VARCHAR(255) | NOT NULL                                                                    |
 | created_at    | TIMESTAMPTZ  | NOT NULL, default `now()`                                                   |
-| updated_at    | TIMESTAMPTZ  | NOT NULL                                                                    |
+| updated_at    | TIMESTAMPTZ  | NOT NULL, default `now()`                                                   |
 | —             | —            | `users_email_uk` UNIQUE (email) - guardado em minúsculas **pela aplicação** |
 
 #### categories
@@ -213,7 +213,7 @@ aplicação, não existem colunas `normalized_*`.
 | name       | VARCHAR(60) | NOT NULL (normalizado na aplicação como regra de negócio, mas é armazenado como foi digitado)                       |
 | color      | VARCHAR(7)  | NULL (opcional) - formato `#RRGGBB`                                                                                 |
 | created_at | TIMESTAMPTZ | NOT NULL, default `now()`                                                                                           |
-| updated_at | TIMESTAMPTZ | NOT NULL                                                                                                            |
+| updated_at | TIMESTAMPTZ | NOT NULL, default `now()`                                                                                           |
 | —          | —           | `categories_color_fmt_ck` CHECK (color ~ '^#[0-9A-Fa-f]{6}$')                                                       |
 | —          | —           | `categories_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE                                                     |
 | —          | —           | `categories_user_id_name_uk` UNIQUE (user_id, name) - só barra nome exatamente igual; o resto é lógica da aplicação |
@@ -227,7 +227,7 @@ aplicação, não existem colunas `normalized_*`.
 | bank_name   | VARCHAR(60)  | NOT NULL (nome exibido na interface)                               |
 | description | VARCHAR(255) | NULL (opcional)                                                    |
 | created_at  | TIMESTAMPTZ  | NOT NULL, default `now()`                                          |
-| updated_at  | TIMESTAMPTZ  | NOT NULL                                                           |
+| updated_at  | TIMESTAMPTZ  | NOT NULL, default `now()`                                          |
 | —           | —            | `bank_accounts_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE |
 | —           | —            | `bank_accounts_user_id_idx` INDEX (user_id)                        |
 
@@ -244,7 +244,7 @@ aplicação, não existem colunas `normalized_*`.
 | transaction_date | DATE          | NOT NULL                                                                                    |
 | description      | VARCHAR(255)  | NULL (opcional)                                                                             |
 | created_at       | TIMESTAMPTZ   | NOT NULL, default `now()`                                                                   |
-| updated_at       | TIMESTAMPTZ   | NOT NULL                                                                                    |
+| updated_at       | TIMESTAMPTZ   | NOT NULL, default `now()`                                                                   |
 | —                | —             | `transactions_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE                           |
 | —                | —             | `transactions_bank_account_id_fk` FOREIGN KEY (bank_account_id) ON DELETE CASCADE           |
 | —                | —             | `transactions_category_id_fk` FOREIGN KEY (category_id) ON DELETE SET NULL                  |
