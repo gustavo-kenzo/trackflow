@@ -5,7 +5,7 @@ CREATE TABLE bank_accounts
     bank_name   VARCHAR(60)               NOT NULL,
     description VARCHAR(255),
     created_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at  TIMESTAMPTZ               NOT NULL,
+    updated_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
     CONSTRAINT bank_accounts_user_id_fk
         FOREIGN KEY (user_id)

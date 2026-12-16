@@ -9,7 +9,7 @@ CREATE TABLE transactions
     transaction_date DATE                      NOT NULL,
     description      VARCHAR(255),
     created_at       TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at       TIMESTAMPTZ               NOT NULL,
+    updated_at       TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
     CONSTRAINT transactions_user_id_fk
         FOREIGN KEY (user_id)

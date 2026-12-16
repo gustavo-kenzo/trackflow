@@ -5,7 +5,7 @@ CREATE TABLE categories
     name       VARCHAR(60)               NOT NULL,
     color      VARCHAR(7),
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMPTZ               NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
     CONSTRAINT categories_color_fmt_ck
         CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),

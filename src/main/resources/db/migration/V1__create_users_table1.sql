@@ -5,7 +5,7 @@ CREATE TABLE users
     name          VARCHAR(60)               NOT NULL,
     password_hash VARCHAR(255)              NOT NULL,
     created_at    TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at    TIMESTAMPTZ               NOT NULL,
+    updated_at    TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
     CONSTRAINT users_email_uk UNIQUE (email)
 );
