@@ -1,6 +1,7 @@
 package com.gustavo.trackflow.domain.entities;
 
 import com.gustavo.trackflow.domain.Auditable;
+import com.gustavo.trackflow.domain.TransactionType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
