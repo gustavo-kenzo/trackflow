@@ -185,79 +185,89 @@ sem categoria → consultar painel**.
 
 ---
 
-## 5. Modelo de entidades (a ser revisado durante implementação)
-
-> **Pendente de revisão conjunta.** A modelagem (tabelas, diagrama e decisões) ainda será revisada com o Claude antes
-> da implementação. Já levantado para essa revisão: atualizar o texto "nada foi implementado ainda" e avaliar índice
-> único em `lower(email)` para garantir e-mail único sem diferenciar maiúsculas no banco.
+## 5. Modelo de entidades
 
 ### 5.1 Tabelas
 
-Nomes de tabelas, colunas e valores de enum em inglês. Nada foi implementado ainda: as migrations (Flyway) serão criadas
-na ordem `users`, `categories`, `bank_accounts` e `transactions`. Como a normalização usada na comparação de nomes
-acontece só na aplicação, não existem colunas `normalized_*`.
+Nomes de tabelas, colunas e valores de enum em inglês. Como a normalização usada na comparação de nomes acontece só na
+aplicação, não existem colunas `normalized_*`.
 
 #### users (conta do usuário)
 
-| Coluna        | Tipo         | Restrições                                                                    |
-|---------------|--------------|-------------------------------------------------------------------------------|
-| id            | BIGINT       | PK, identity                                                                  |
-| email         | VARCHAR(255) | NOT NULL, `users_email_uk` UNIQUE (guardado em minúsculas **pela aplicação**) |
-| name          | VARCHAR(60)  | NOT NULL (nome exibido no perfil; **não é único**, preenchido pelo usuário)   |
-| password_hash | VARCHAR(255) | NOT NULL                                                                      |
-| created_at    | TIMESTAMPTZ  | NOT NULL, default `now()`                                                     |
+| Coluna        | Tipo         | Restrições                                                                  |
+|---------------|--------------|-----------------------------------------------------------------------------|
+| id            | BIGINT       | PK, identity                                                                |
+| email         | VARCHAR(255) | NOT NULL                                                                    |
+| name          | VARCHAR(60)  | NOT NULL (nome exibido no perfil; **não é único**, preenchido pelo usuário) |
+| password_hash | VARCHAR(255) | NOT NULL                                                                    |
+| created_at    | TIMESTAMPTZ  | NOT NULL, default `now()`                                                   |
+| updated_at    | TIMESTAMPTZ  | NOT NULL, default `now()`                                                   |
+| —             | —            | `users_email_uk` UNIQUE (email) - guardado em minúsculas **pela aplicação** |
 
 #### categories
 
-| Coluna     | Tipo        | Restrições                                                                                                         |
-|------------|-------------|--------------------------------------------------------------------------------------------------------------------|
-| id         | BIGINT      | PK, identity                                                                                                       |
-| user_id    | BIGINT      | NOT NULL, `categories_user_id_fk` FK → users (id) ON DELETE CASCADE                                                |
-| name       | VARCHAR(60) | NOT NULL (exatamente como o usuário digitou)                                                                       |
-| color      | VARCHAR(7)  | NULL; `categories_color_fmt_ck`: formato `#RRGGBB`                                                                 |
-| created_at | TIMESTAMPTZ | NOT NULL, default `now()`                                                                                          |
-| —          | —           | `categories_id_user_id_uk` UNIQUE (id, user_id)                                                                    |
-| —          | —           | `categories_user_id_name_uk` UNIQUE (user_id, name): só barra nome exatamente igual; o resto é lógica da aplicação |
+| Coluna     | Tipo        | Restrições                                                                                                          |
+|------------|-------------|---------------------------------------------------------------------------------------------------------------------|
+| id         | BIGINT      | PK, identity                                                                                                        |
+| user_id    | BIGINT      | NOT NULL                                                                                                            |
+| name       | VARCHAR(60) | NOT NULL (normalizado na aplicação como regra de negócio, mas é armazenado como foi digitado)                       |
+| color      | VARCHAR(7)  | NULL (opcional) - formato `#RRGGBB`                                                                                 |
+| created_at | TIMESTAMPTZ | NOT NULL, default `now()`                                                                                           |
+| updated_at | TIMESTAMPTZ | NOT NULL, default `now()`                                                                                           |
+| —          | —           | `categories_color_fmt_ck` CHECK (color ~ '^#[0-9A-Fa-f]{6}$')                                                       |
+| —          | —           | `categories_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE                                                     |
+| —          | —           | `categories_user_id_name_uk` UNIQUE (user_id, name) - só barra nome exatamente igual; o resto é lógica da aplicação |
 
-#### bank_accounts (conta bancária)
+#### bank_accounts
 
-| Coluna      | Tipo         | Restrições                                                                                       |
-|-------------|--------------|--------------------------------------------------------------------------------------------------|
-| id          | BIGINT       | PK, identity                                                                                     |
-| user_id     | BIGINT       | NOT NULL, `bank_accounts_user_id_fk` FK → users (id) ON DELETE CASCADE                           |
-| bank_name   | VARCHAR(60)  | NOT NULL (nome exibido na interface)                                                             |
-| description | VARCHAR(255) | NULL                                                                                             |
-| created_at  | TIMESTAMPTZ  | NOT NULL, default `now()`                                                                        |
-| —           | —            | `bank_accounts_id_user_id_uk` UNIQUE (id, user_id) (necessária para a FK composta de transações) |
+| Coluna      | Tipo         | Restrições                                                         |
+|-------------|--------------|--------------------------------------------------------------------|
+| id          | BIGINT       | PK, identity                                                       |
+| user_id     | BIGINT       | NOT NULL                                                           |
+| bank_name   | VARCHAR(60)  | NOT NULL (nome exibido na interface)                               |
+| description | VARCHAR(255) | NULL (opcional)                                                    |
+| created_at  | TIMESTAMPTZ  | NOT NULL, default `now()`                                          |
+| updated_at  | TIMESTAMPTZ  | NOT NULL, default `now()`                                          |
+| —           | —            | `bank_accounts_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE |
+| —           | —            | `bank_accounts_user_id_idx` INDEX (user_id)                        |
 
 #### transactions
 
-| Coluna           | Tipo          | Restrições                                                                                                                     |
-|------------------|---------------|--------------------------------------------------------------------------------------------------------------------------------|
-| id               | BIGINT        | PK, identity                                                                                                                   |
-| user_id          | BIGINT        | NOT NULL, `transactions_user_id_fk` FK → users (id) ON DELETE CASCADE                                                          |
-| bank_account_id  | BIGINT        | NOT NULL (sem FK própria; participa da FK composta `transactions_user_bank_account_fk`)                                        |
-| category_id      | BIGINT        | NULL (sem FK própria; participa da FK composta `transactions_user_category_fk`)                                                |
-| type             | VARCHAR(10)   | NOT NULL, `transactions_type_enum_ck` CHECK IN ('EXPENSE', 'INCOME')                                                           |
-| amount           | NUMERIC(11,2) | NOT NULL, `transactions_amount_valid_ck` CHECK (amount > 0); sempre positivo, o sentido vem de `type`                          |
-| transaction_date | DATE          | NOT NULL                                                                                                                       |
-| description      | VARCHAR(255)  | NULL (opcional; exatamente como o usuário digitou)                                                                             |
-| created_at       | TIMESTAMPTZ   | NOT NULL, default `now()`                                                                                                      |
-| —                | —             | `transactions_user_bank_account_fk` FOREIGN KEY (user_id, bank_account_id) → bank_accounts (user_id, id) ON DELETE CASCADE     |
-| —                | —             | `transactions_user_category_fk` FOREIGN KEY (user_id, category_id) → categories (user_id, id) ON DELETE SET NULL (category_id) |
+| Coluna           | Tipo          | Restrições                                                                                  |
+|------------------|---------------|---------------------------------------------------------------------------------------------|
+| id               | BIGINT        | PK, identity                                                                                |
+| user_id          | BIGINT        | NOT NULL                                                                                    |
+| bank_account_id  | BIGINT        | NOT NULL                                                                                    |
+| category_id      | BIGINT        | NULL (opcional)                                                                             |
+| type             | VARCHAR(10)   | NOT NULL                                                                                    |
+| amount           | NUMERIC(11,2) | NOT NULL                                                                                    |
+| transaction_date | DATE          | NOT NULL                                                                                    |
+| description      | VARCHAR(255)  | NULL (opcional)                                                                             |
+| created_at       | TIMESTAMPTZ   | NOT NULL, default `now()`                                                                   |
+| updated_at       | TIMESTAMPTZ   | NOT NULL, default `now()`                                                                   |
+| —                | —             | `transactions_user_id_fk` FOREIGN KEY (user_id) ON DELETE CASCADE                           |
+| —                | —             | `transactions_bank_account_id_fk` FOREIGN KEY (bank_account_id) ON DELETE CASCADE           |
+| —                | —             | `transactions_category_id_fk` FOREIGN KEY (category_id) ON DELETE SET NULL                  |
+| —                | —             | `transactions_type_enum_ck` CHECK (type in ('EXPENSE', 'INCOME'))                           |
+| —                | —             | `transactions_amount_valid_ck` CHECK (amount > 0); sempre positivo, o sentido vem de `type` |
+| —                | —             | `transactions_user_id_transaction_date_idx` INDEX (user_id, transaction_date)               |
+| —                | —             | `transactions_bank_account_id_idx` INDEX (bank_account_id)                                  |
+| —                | —             | `transactions_category_id_idx` INDEX (category_id)                                          |
 
-**Observação:** com `category_id` nulo a FK composta de categoria não é verificada, então transação sem categoria é
-válida. O `ON DELETE SET NULL (category_id)` zera só essa coluna e preserva `user_id`; exige **PostgreSQL 15 ou
-superior** (local, Testcontainers e ambiente de hospedagem). A exclusão de categoria não depende da aplicação.
+**Observações:**
 
-**Índices:** `transactions_user_id_transaction_date_idx (user_id, transaction_date)`,
-`transactions_user_id_category_id_idx (user_id, category_id)` (cobre a FK composta e o `SET NULL`),
-`transactions_user_id_bank_account_id_idx (user_id, bank_account_id)` (cobre a FK composta de conta bancária).
+- não foram colocadas restrições a nível de banco (como FKs compostas que associam `user_id` a conta ou categoria em
+  `transactions`) para impedir que uma transação do Usuário A seja vinculada a uma conta ou categoria do Usuário B.
+  Motivo: FKs compostas tornariam mais complexo o mapeamento objeto-relacional, exigindo `@JoinColumns` nos campos
+  dessas chaves, e acrescentariam uma verificação em cada escrita. Sem essa restrição, a garantia de que a conta e a
+  categoria pertencem ao usuário fica apenas na aplicação.
 
-**Por que FK composta:** `transactions` mantém `user_id` porque transações sem categoria precisam de dono; as FKs
-`(user_id, category_id)` e `(user_id, bank_account_id)` impedem no banco que uma transação aponte para categoria ou
-conta bancária de outro usuário. O PostgreSQL exige uma constraint única sobre as colunas referenciadas, daí
-`UNIQUE (id, user_id)` em `categories` e `bank_accounts` (a ordem das colunas na FK pode diferir da ordem no `UNIQUE`).
+- como `category_id` é uma FK simples opcional (pode ser nula) em `transactions`, transações sem categoria são válidas;
+  o `ON DELETE SET NULL` anula só essa coluna.
+
+**Índices:** cada FK tem índice, o que acelera alterações nas tabelas filho quando o pai sofre alteração, exceto as FKs
+que já estão cobertas por índices, como `categories.user_id` coberta pelo `UNIQUE (user_id, name)` e
+`transactions.user_id` pelo índice composto `(user_id, transaction_date)`, usado na listagem mensal.
 
 ### 5.2 Diagrama (UML / ER)
 
@@ -275,6 +285,7 @@ erDiagram
         varchar name
         varchar password_hash
         timestamptz created_at
+        timestamptz updated_at
     }
     BANK_ACCOUNTS {
         bigint id PK
@@ -282,6 +293,7 @@ erDiagram
         varchar bank_name
         varchar description
         timestamptz created_at
+        timestamptz updated_at
     }
     CATEGORIES {
         bigint id PK
@@ -289,46 +301,44 @@ erDiagram
         varchar name
         varchar color
         timestamptz created_at
+        timestamptz updated_at
     }
     TRANSACTIONS {
         bigint id PK
         bigint user_id FK
         bigint bank_account_id FK
-        bigint category_id FK "opcional"
-        varchar type "EXPENSE|INCOME"
-        numeric amount "11,2 e maior que 0"
+        bigint category_id FK
+        varchar type
+        numeric amount
         date transaction_date
-        varchar description "opcional"
+        varchar description
         timestamptz created_at
+        timestamptz updated_at
     }
 ```
 
 ### 5.3 Decisões de modelagem
 
-| Item                           | Decidido                                                                                                                                                                                                                                                                                                              |
-|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Idioma dos nomes               | Inglês em tabelas, colunas e enums (`users`, `bank_accounts`, `categories`, `transactions`, `amount`, `created_at`...); enums `EXPENSE`/`INCOME`                                                                                                                                                                      |
-| Termos                         | Conta do usuário = `users` (`User`); conta bancária = `bank_accounts` (`BankAccount`, coluna `bank_account_id`)                                                                                                                                                                                                       |
-| Mapeamento de colunas          | `users`: `email`, `name`, `password_hash`, `created_at`. `bank_accounts`: `user_id`, `bank_name`, `description`, `created_at`. `categories`: `user_id`, `name`, `color`, `created_at`. `transactions`: `user_id`, `bank_account_id`, `category_id`, `type`, `amount`, `transaction_date`, `description`, `created_at` |
-| Normalização                   | A normalização que evita categorias duplicadas é regra de negócio da aplicação (nada normalizado é gravado): nenhuma coluna `normalized_*`; nome e descrição guardados como digitados                                                                                                                                 |
-| Nome de categoria único        | Lógica da aplicação (normaliza o nome recebido e os nomes vindos do banco); o banco só barra nome exatamente igual (`UNIQUE (user_id, name)`)                                                                                                                                                                         |
-| Duplicatas de transação        | Não identificadas no MVP                                                                                                                                                                                                                                                                                              |
-| Tipo da transação              | Coluna `type` com `CHECK IN ('EXPENSE','INCOME')`; `amount` sempre positivo (`CHECK (amount > 0)`)                                                                                                                                                                                                                    |
-| Descrição da transação         | Opcional (`NULL`); se enviada vazia ou só com espaços, a aplicação grava `NULL` (não é erro)                                                                                                                                                                                                                          |
-| Tipos de texto                 | `VARCHAR`: e-mail e hash 255; nome do usuário, do banco e de categoria 60; cor 7; tipo 10; descrições 255                                                                                                                                                                                                             |
-| Valor monetário                | `NUMERIC(11,2)`: máximo 999.999.999,99, suficiente para o caso de uso; o arredondamento para 2 casas é feito no back-end                                                                                                                                                                                              |
-| Datas e fuso                   | `transaction_date` é `DATE`; `created_at` é `TIMESTAMPTZ`. Datas enviadas pelo cliente são `LocalDate`, sem fuso; só `created_at` usa fuso, convertido pelo front-end                                                                                                                                                 |
-| Cor da categoria               | `VARCHAR(7)` com `CHECK` de regex no banco                                                                                                                                                                                                                                                                            |
-| E-mail em minúsculas           | Garantido só pela aplicação (sem `CHECK` no banco)                                                                                                                                                                                                                                                                    |
-| Nome vazio                     | Validado só pela aplicação (ex.: `@NotBlank`); **sem `CHECK` no banco**, então script ou outro cliente poderia gravar vazio                                                                                                                                                                                           |
-| Exclusão de categoria          | `ON DELETE SET NULL (category_id)` na FK composta: o banco zera a coluna e nenhuma transação é apagada. Exige PostgreSQL 15+                                                                                                                                                                                          |
-| Isolamento de contas bancárias | FK composta `(user_id, bank_account_id)` → `bank_accounts (user_id, id)` com `UNIQUE (id, user_id)` em `bank_accounts`                                                                                                                                                                                                |
-| Exclusão de conta bancária     | `ON DELETE CASCADE` na FK composta apaga as transações da conta bancária; a confirmação é só do front-end                                                                                                                                                                                                             |
-| Exclusão da conta do usuário   | A aplicação apaga o usuário e o banco apaga em cascata contas bancárias, categorias e transações, assegurado pelo `ON DELETE CASCADE` das FKs `user_id`, na mesma operação atômica. Ao apagar o usuário, a cascata pode zerar `category_id` e apagar a transação juntos, sem conflito                                 |
-| Conta bancária padrão          | Não existe: o fluxo do MVP começa em "criar conta bancária". Categorias padrão sim                                                                                                                                                                                                                                    |
-| Índices em `transactions`      | Data, categoria e conta bancária, todos com `user_id` na frente                                                                                                                                                                                                                                                       |
-| Nomes de constraints e índices | Sufixos `_uk`, `_fk`, `_ck`, `_idx`; nomes no formato `<tabela>_<colunas ou regra>_<sufixo>`                                                                                                                                                                                                                          |
-| Migrations                     | Flyway, na ordem: `V1__create_users_table`, `V2__create_categories_table`, `V3__create_bank_accounts_table`, `V4__create_transactions_table`                                                                                                                                                                          |
+| Item                         | Decidido                                                                                                                                                                                               |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Idioma dos nomes             | Inglês em tabelas, colunas e enums (`users`, `bank_accounts`, `categories`, `transactions`, `amount`, `created_at`...); enums `EXPENSE`/`INCOME`                                                       |
+| Normalização                 | A normalização que evita categorias duplicadas é regra de negócio da aplicação: nenhuma coluna `normalized_*`; nome e descrição guardados como digitados                                               |
+| Nome de categoria único      | Lógica da aplicação (normaliza o nome recebido e os nomes vindos do banco); o banco só barra nome exatamente igual (`UNIQUE (user_id, name)`)                                                          |
+| Duplicatas de transação      | Não identificadas no MVP                                                                                                                                                                               |
+| Tipo da transação            | Coluna `type` com `CHECK IN ('EXPENSE','INCOME')`; `amount` sempre positivo (`CHECK (amount > 0)`)                                                                                                     |
+| Descrição da transação       | Opcional (`NULL`)                                                                                                                                                                                      |
+| Tipos de texto               | `VARCHAR`: e-mail e hash 255; nome do usuário, do banco e de categoria 60; cor 7; tipo 10; descrições 255                                                                                              |
+| Valor monetário              | `NUMERIC(11,2)`: máximo 999.999.999,99, suficiente para o caso de uso; o arredondamento para 2 casas é feito no back-end                                                                               |
+| Datas e fuso                 | `transaction_date` é `DATE`; `created_at` e `updated_at` são `TIMESTAMPTZ`. Datas enviadas pelo cliente são `LocalDate`, sem fuso                                                                      |
+| Cor da categoria             | `VARCHAR(7)` com `CHECK` de regex no banco                                                                                                                                                             |
+| E-mail em minúsculas         | Garantido só pela aplicação (sem `CHECK` no banco)                                                                                                                                                     |
+| Nome vazio                   | Validado só pela aplicação (ex.: `@NotBlank`); **sem `CHECK` no banco**                                                                                                                                |
+| Exclusão de categoria        | `ON DELETE SET NULL` na FK de category, o banco zera a coluna e nenhuma transação é apagada.                                                                                                           |
+| Exclusão de conta bancária   | `ON DELETE CASCADE` na FK de account apaga as transações da conta bancária;                                                                                                                            |
+| Exclusão da conta do usuário | A aplicação apaga o usuário e o banco apaga em cascata contas bancárias, categorias e transações.                                                                                                      |
+| Conta bancária padrão        | Não existe. Categorias padrão sim                                                                                                                                                                      |
+| Índices em `transactions`    | Composto `(user_id, transaction_date)` e um índice simples em `bank_account_id` e outro em `category_id`; `bank_accounts` e tem índice em `user_id` (categories não tem índice porque unique já cobre) |
+| Migrations                   | Flyway, na ordem: `V1__create_users_table`, `V2__create_categories_table`, `V3__create_bank_accounts_table`, `V4__create_transactions_table`                                                           |
 
 ---
 
